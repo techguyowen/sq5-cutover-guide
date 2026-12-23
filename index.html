@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Si Impact → SQ-5 + AR2412 Cutover Guide</title>
+<style>
+  :root {
+    --background: #f4f6f9;
+    --card: #ffffff;
+    --content: #f8fafc;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --placeholder: #94a3b8;
+    --border: #cbd5e1;
+    --card-border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
+    --accent: #0891b2;
+    --chart-1: #e11d48;
+    --chart-2: #2563eb;
+    --chart-3: #d97706;
+    --chart-4: #7c3aed;
+    --chart-5: #0d9488;
+    --chart-6: #475569;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --background: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --border: #334155;
+      --card-border: #253245;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --accent: #22d3ee;
+      --chart-1: #fb7185;
+      --chart-2: #60a5fa;
+      --chart-3: #fbbf24;
+      --chart-4: #a78bfa;
+      --chart-5: #2dd4bf;
+      --chart-6: #94a3b8;
+    }
+  }
+  html[data-theme="dark"] {
+    --background: #0b1120;
+    --card: #111827;
+    --content: #1e293b;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --border: #334155;
+    --card-border: #253245;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --accent: #22d3ee;
+    --chart-1: #fb7185;
+    --chart-2: #60a5fa;
+    --chart-3: #fbbf24;
+    --chart-4: #a78bfa;
+    --chart-5: #2dd4bf;
+    --chart-6: #94a3b8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  button, input { font-family: inherit; font-size: inherit; color: inherit; }
+  .font-mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  .hidden { display: none !important; }
+
+  /* Layout */
+  .max-w-7xl { max-width: 80rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .mx-1\.5 { margin-left: 0.375rem; margin-right: 0.375rem; }
+  .ml-2 { margin-left: 0.5rem; }
+  .mt-0\.5 { margin-top: 0.125rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mb-0\.5 { margin-bottom: 0.125rem; }
+  .mb-1\.5 { margin-bottom: 0.375rem; }
+
+  .p-2 { padding: 0.5rem; }
+  .p-2\.5 { padding: 0.625rem; }
+  .p-3 { padding: 0.75rem; }
+  .p-4 { padding: 1rem; }
+  .p-6 { padding: 1.5rem; }
+  .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; }
+  .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+  .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+  .pt-0\.5 { padding-top: 0.125rem; }
+  .pt-1 { padding-top: 0.25rem; }
+  .pb-0\.5 { padding-bottom: 0.125rem; }
+  .pb-1 { padding-bottom: 0.25rem; }
+  .pb-1\.5 { padding-bottom: 0.375rem; }
+
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .flex-1 { flex: 1 1 0%; }
+  .shrink-0 { flex-shrink: 0; }
+  .items-center { align-items: center; }
+  .items-start { align-items: flex-start; }
+  .justify-between { justify-content: space-between; }
+
+  .grid { display: grid; }
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .gap-0\.5 { gap: 0.125rem; }
+  .gap-1 { gap: 0.25rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-2\.5 { gap: 0.625rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .gap-x-2 { column-gap: 0.5rem; }
+  .gap-x-4 { column-gap: 1rem; }
+  .gap-y-0\.5 { row-gap: 0.125rem; }
+  .gap-y-1\.5 { row-gap: 0.375rem; }
+
+  .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+  .space-y-1 > * + * { margin-top: 0.25rem; }
+  .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+  .space-y-2 > * + * { margin-top: 0.5rem; }
+  .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+
+  .w-2 { width: 0.5rem; }
+  .w-2\.5 { width: 0.625rem; }
+  .w-4 { width: 1rem; }
+  .w-48 { width: 12rem; }
+  .w-full { width: 100%; }
+  .min-w-0 { min-width: 0; }
+  .min-w-\[300px\] { min-width: 300px; }
+  .min-w-\[540px\] { min-width: 540px; }
+  .min-w-\[780px\] { min-width: 780px; }
+  .h-2 { height: 0.5rem; }
+  .h-2\.5 { height: 0.625rem; }
+  .h-4 { height: 1rem; }
+  .h-auto { height: auto; }
+  .h-full { height: 100%; }
+  .h-px { height: 1px; }
+  .min-h-\[68px\] { min-height: 68px; }
+  .min-h-\[82px\] { min-height: 82px; }
+
+  /* Borders & Radii */
+  .border { border: 1px solid var(--border); }
+  .border-b { border-bottom: 1px solid var(--card-border); }
+  .border-t { border-top: 1px solid var(--card-border); }
+  .border-collapse { border-collapse: collapse; }
+  .divide-y > * + * { border-top: 1px solid var(--card-border); }
+  .divide-\[var\(--card-border\)\] > * + * { border-color: var(--card-border); }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-md { border-radius: 0.375rem; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .rounded-xl { border-radius: 0.75rem; }
+  .rounded-full { border-radius: 9999px; }
+
+  /* Colors */
+  .bg-\[var\(--background\)\] { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--content\)\] { background-color: var(--content); }
+  .bg-\[var\(--border\)\] { background-color: var(--border); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .bg-\[var\(--success\)\] { background-color: var(--success); }
+  .border-\[var\(--border\)\] { border-color: var(--border); }
+  .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+  .border-\[var\(--primary\)\] { border-color: var(--primary); }
+  .border-\[var\(--success\)\] { border-color: var(--success); }
+  .border-\[var\(--warning\)\] { border-color: var(--warning); }
+  .border-\[var\(--error\)\] { border-color: var(--error); }
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary\)\] { color: var(--primary); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .text-\[var\(--success\)\] { color: var(--success); }
+  .text-\[var\(--warning\)\] { color: var(--warning); }
+  .text-\[var\(--error\)\] { color: var(--error); }
+  .accent-\[var\(--success\)\] { accent-color: var(--success); }
+  .placeholder\:text-\[var\(--placeholder\)\]::placeholder { color: var(--placeholder); }
+
+  /* Typography */
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .text-left { text-align: left; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .leading-none { line-height: 1; }
+  .leading-tight { line-height: 1.25; }
+  .leading-snug { line-height: 1.375; }
+  .leading-relaxed { line-height: 1.625; }
+  .tracking-tight { letter-spacing: -0.025em; }
+  .tracking-wider { letter-spacing: 0.05em; }
+  .uppercase { text-transform: uppercase; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .line-through { text-decoration: line-through; }
+  .list-disc { list-style-type: disc; }
+  .list-decimal { list-style-type: decimal; }
+  .list-inside { list-style-position: inside; }
+  ul, ol { padding-left: 0; }
+
+  /* Effects & Misc */
+  .overflow-hidden { overflow: hidden; }
+  .overflow-x-auto { overflow-x: auto; }
+  .cursor-pointer { cursor: pointer; }
+  .opacity-25 { opacity: 0.25; }
+  .opacity-55 { opacity: 0.55; }
+  .transition-all { transition: all 0.15s ease; }
+  .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+  .duration-200 { transition-duration: 0.2s; }
+  .focus\:outline-none:focus { outline: none; }
+  .focus\:border-\[var\(--primary\)\]:focus { border-color: var(--primary); }
+  .hover\:bg-\[var\(--content\)\]:hover { background-color: var(--content); }
+  .hover\:text-\[var\(--foreground\)\]:hover { color: var(--foreground); }
+  .sm\:block { display: none; }
+
+  /* Responsive Breakpoints */
+  @media (min-width: 640px) {
+    .sm\:block { display: block; }
+    .sm\:flex-row { flex-direction: row; }
+    .sm\:items-center { align-items: center; }
+    .sm\:justify-between { justify-content: space-between; }
+    .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sm\:py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .sm\:w-56 { width: 14rem; }
+  }
+  @media (min-width: 768px) {
+    .md\:flex-row { flex-direction: row; }
+    .md\:items-center { align-items: center; }
+    .md\:justify-between { justify-content: space-between; }
+    .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .md\:grid-cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .lg\:col-span-2 { grid-column: span 2 / span 2; }
+    .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lg\:grid-cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .lg\:sticky { position: sticky; }
+    .lg\:top-4 { top: 1rem; }
+  }
+</style>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  .jack-btn {
+    transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+  .jack-btn:hover { transform: translateY(-1px); }
+  .jack-btn.selected {
+    border-color: var(--primary);
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  .jack-btn.done {
+    opacity: 0.52;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .pill-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .mono { font-variant-numeric: tabular-nums; }
+  .cat-bar-vocals { border-top: 3px solid var(--chart-1); }
+  .cat-bar-band { border-top: 3px solid var(--chart-2); }
+  .cat-bar-drums { border-top: 3px solid var(--chart-3); }
+  .cat-bar-wireless { border-top: 3px solid var(--chart-4); }
+  .cat-bar-choir { border-top: 3px solid var(--chart-5); }
+  .cat-bar-util { border-top: 3px solid var(--chart-6); }
+  .cat-bar-out { border-top: 3px solid var(--accent); }
+  .dot-vocals { background: var(--chart-1); }
+  .dot-band { background: var(--chart-2); }
+  .dot-drums { background: var(--chart-3); }
+  .dot-wireless { background: var(--chart-4); }
+  .dot-choir { background: var(--chart-5); }
+  .dot-util { background: var(--chart-6); }
+  .dot-out { background: var(--accent); }
+  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+<div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+  <!-- Header & Progress -->
+  <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Booth Changeover Map</div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight leading-snug">Soundcraft Si Impact → Allen &amp; Heath SQ-5 + AR2412</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          Exact physical cable moves · <strong>Option B (Ch # = Jack #):</strong> <span class="font-mono">Ch 01–24</span> = AR2412 1–24, <span class="font-mono">Ch 25–40</span> = SQ-5 Local 1–16, <span class="font-mono">Ch 41–48</span> = Digital/Stereo (<span class="font-mono">Ch 45/46</span> soft-patched to Ambient L/R). Checkboxes save automatically.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <div id="progressLabel" class="text-sm font-semibold mono">0 / 0 connected</div>
+          <div id="progressPct" class="text-xs text-[var(--muted-foreground)] mono">0% complete</div>
+        </div>
+        <button id="themeBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
+          Theme
+        </button>
+        <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+      <div id="progressFill" class="h-full bg-[var(--success)] transition-all duration-200" style="width: 0%;"></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+      <div class="flex gap-1.5 overflow-x-auto scrollbar-thin pb-0.5">
+        <button type="button" data-tab="panel" class="tab-btn active whitespace-nowrap px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer">
+          Visual Patch Panels
+        </button>
+        <button type="button" data-tab="checklist" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] bg-[var(--content)] cursor-pointer">
+          Step-by-Step Checklist
+        </button>
+        <button type="button" data-tab="buses" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] bg-[var(--content)] cursor-pointer">
+          Groups, Auxes &amp; ME
+        </button>
+        <button type="button" data-tab="diagram" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] bg-[var(--content)] cursor-pointer">
+          Network &amp; Signal Flow
+        </button>
+        <button type="button" data-tab="warnings" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] bg-[var(--content)] cursor-pointer">
+          Warnings &amp; Dropped (<span id="warnCount">0</span>)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="searchInput" type="search" placeholder="Filter mic, jack, cable..." class="w-48 sm:w-56 px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Quick Category Legend -->
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-xs text-[var(--muted-foreground)]">
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-vocals"></span>Vocals</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-band"></span>Band / Keys / Flex</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-drums"></span>Drums &amp; Perc</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-wireless"></span>Wireless Mics</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-choir"></span>Choir &amp; Insert</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-util"></span>Click / TB / PC / Mac</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full dot-out"></span>Outputs / Network</span>
+    <span class="inline-flex items-center gap-1.5 text-[var(--warning)] font-medium">▲ Check physically</span>
+  </div>
+
+  <!-- TAB 1: VISUAL PATCH PANELS -->
+  <section id="tab-panel" class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+
+      <!-- Left: Hardware Panels (2 cols on lg) -->
+      <div class="lg:col-span-2 space-y-4 min-w-0">
+
+        <!-- AR2412 Rack Panel -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">AR2412 AudioRack (Booth Under-Desk)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">24 XLR inputs on SLink (dSNAKE 48 kHz) · Connect <span class="font-mono">dSNAKE</span> → SQ-5 <span class="font-mono">SLink</span>, <span class="font-mono">MONITOR</span> → Netgear GS316PP PoE+ Switch</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] mono">24 / 24 XLRs</span>
+          </div>
+
+          <!-- Top utility ports strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="ar-digital-grid"></div>
+
+          <!-- 24 XLR Inputs (2 rows of 12, scrollable grid on phone) -->
+          <div class="overflow-x-auto scrollbar-thin pb-1">
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 min-w-[300px]" id="ar-xlr-grid"></div>
+          </div>
+        </div>
+
+        <!-- SQ-5 Rear Panel -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Allen &amp; Heath SQ-5 Rear Panel (Booth Desk)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">16 Local XLR Ins + Dedicated TB XLR + ST1–ST3 TRS + USB-B + 12 XLR Outs + TRS Out A/B + AES Out</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] mono">16+1 XLRs In · 46/48 DSP</span>
+          </div>
+
+          <div>
+            <div class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Local Mic/Line Inputs (XLR 1–16)</div>
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2" id="sq-xlr-grid"></div>
+          </div>
+
+          <div class="pt-1 border-t border-[var(--card-border)]">
+            <div class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Dedicated TB, Line / Insert Returns &amp; Digital</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2" id="sq-special-grid"></div>
+          </div>
+
+          <div class="pt-1 border-t border-[var(--card-border)]">
+            <div class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Outputs (AES, Local XLR 1–7, TRS Insert Send A/B, SLink)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2" id="sq-out-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Selected Jack Move Card -->
+      <aside class="lg:sticky lg:top-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3" id="detailCard">
+        <div class="text-xs text-[var(--muted-foreground)]">Click any jack on the left to see exactly where its cable comes from on the Si Impact.</div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- TAB 2: STEP-BY-STEP CHECKLIST -->
+  <section id="tab-checklist" class="hidden space-y-4">
+    <div class="flex flex-wrap gap-1.5 items-center">
+      <button type="button" data-filter="all" class="pill-btn active px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium cursor-pointer">All</button>
+      <button type="button" data-filter="todo" class="pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium bg-[var(--card)] cursor-pointer">Not Done</button>
+      <button type="button" data-filter="warn" class="pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium bg-[var(--card)] cursor-pointer">Warnings Only</button>
+      <button type="button" data-filter="ar" class="pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium bg-[var(--card)] cursor-pointer">AR2412</button>
+      <button type="button" data-filter="sq" class="pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium bg-[var(--card)] cursor-pointer">SQ-5 Local</button>
+      <button type="button" data-filter="out" class="pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] text-xs font-medium bg-[var(--card)] cursor-pointer">Outputs &amp; Network</button>
+    </div>
+    <div id="checklistContainer" class="space-y-4"></div>
+  </section>
+
+  <!-- TAB 3: NETWORK & SIGNAL FLOW DIAGRAM -->
+  <section id="tab-diagram" class="hidden space-y-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 overflow-x-auto scrollbar-thin">
+      <div>
+        <h2 class="text-sm font-semibold">Physical Cabling, Network &amp; Bus Architecture</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">How the SQ-5, AR2412, Choir Feedback Box, Netgear PoE+ Switch, ME personal mixers, PA, Reaper, and OBS connect.</p>
+      </div>
+      <div class="min-w-[780px]">
+        <svg viewBox="0 0 980 500" class="w-full h-auto" role="img" aria-label="SQ-5 physical cabling and network diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+            </marker>
+            <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+            <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+            </marker>
+            <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-5)" />
+            </marker>
+          </defs>
+
+          <!-- Stage Inputs -->
+          <rect x="20" y="30" width="210" height="125" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="34" y="54" font-size="13" font-weight="600" fill="var(--foreground)">Stage &amp; Band Snakes</text>
+          <text x="34" y="74" font-size="12" fill="var(--muted-foreground)">From old Si Local 1–23</text>
+          <text x="34" y="94" font-size="12" fill="var(--foreground)">• Voc 1–4, Bass, Acou 1–2</text>
+          <text x="34" y="112" font-size="12" fill="var(--foreground)">• Elec 1–2, Keys L/R, Pad</text>
+          <text x="34" y="130" font-size="12" fill="var(--foreground)">• Choir L/R, Perc, Click, TB</text>
+
+          <rect x="20" y="185" width="210" height="100" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="34" y="209" font-size="13" font-weight="600" fill="var(--foreground)">Drum Snake (SB 17–23 / C-01–07)</text>
+          <text x="34" y="229" font-size="12" fill="var(--muted-foreground)">C-03→Kick · C-07→Snare · C-04/06→OH</text>
+          <text x="34" y="249" font-size="12" fill="var(--foreground)">C-05→Hi · C-02→Mid · C-01→Low Tom</text>
+          <text x="34" y="267" font-size="12" fill="var(--foreground)">C-08 (#24)→Drum TB (AR2412 #21)</text>
+
+          <rect x="20" y="310" width="210" height="90" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="34" y="334" font-size="13" font-weight="600" fill="var(--foreground)">Booth Wireless Rack</text>
+          <text x="34" y="354" font-size="12" fill="var(--muted-foreground)">From old Si Stagebox 1–5, 8–10</text>
+          <text x="34" y="374" font-size="12" fill="var(--foreground)">Rx 01–08 (Pastor → Yel-Gre)</text>
+          <text x="34" y="390" font-size="12" fill="var(--warning)">Rx 09/10 spare (not patched)</text>
+
+          <rect x="20" y="420" width="210" height="60" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="34" y="444" font-size="13" font-weight="600" fill="var(--foreground)">Booth Desk Sources</text>
+          <text x="34" y="464" font-size="12" fill="var(--muted-foreground)">Amb L/R, FOH TB, Mac (TRS), PC</text>
+
+          <!-- AR2412 -->
+          <rect x="295" y="25" width="190" height="135" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="311" y="49" font-size="13" font-weight="700" fill="var(--foreground)">AR2412 AudioRack</text>
+          <text x="311" y="67" font-size="12" fill="var(--muted-foreground)">Booth Under-Desk</text>
+          <text x="311" y="90" font-size="12" fill="var(--foreground)">• XLR 1–24 = Ch 01–24* (#9→45/46 R)</text>
+          <text x="311" y="110" font-size="12" fill="var(--primary)">• dSNAKE (48 kHz Cat5e/6)</text>
+          <text x="311" y="130" font-size="12" fill="var(--success)">• MONITOR port (40ch ME)</text>
+
+          <!-- SQ-5 -->
+          <rect x="295" y="195" width="190" height="225" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2.5"/>
+          <text x="311" y="221" font-size="14" font-weight="700" fill="var(--foreground)">A&amp;H SQ-5 Console</text>
+          <text x="311" y="240" font-size="12" fill="var(--muted-foreground)">96 kHz · 46/48 DSP Ch</text>
+          <text x="311" y="264" font-size="12" fill="var(--foreground)">• Local 1–7: Drums (Ch 25–31)</text>
+          <text x="311" y="282" font-size="12" fill="var(--foreground)">• Local 8–15: Wireless (Ch 32–39)</text>
+          <text x="311" y="300" font-size="12" fill="var(--foreground)">• Local 16: Amb L (Ch 45/46 L)</text>
+          <text x="311" y="318" font-size="12" fill="var(--foreground)">• Dedicated TB XLR: FOH TB</text>
+          <text x="311" y="336" font-size="12" fill="var(--foreground)">• ST1 TRS: Choir Insert Rtn</text>
+          <text x="311" y="354" font-size="12" fill="var(--foreground)">• ST2 TRS: Mac Audio</text>
+          <text x="311" y="372" font-size="12" fill="var(--foreground)">• TRS Out A/B: Choir Send</text>
+          <text x="311" y="390" font-size="12" fill="var(--foreground)">• USB-B 32×32 · AES Out</text>
+          <text x="311" y="408" font-size="12" fill="var(--muted-foreground)">6 Aux + 6 Group · 3 Matrix</text>
+
+          <!-- Choir Feedback Box -->
+          <rect x="295" y="438" width="190" height="46" rx="8" fill="var(--content)" stroke="var(--chart-5)" stroke-width="1.5"/>
+          <text x="309" y="458" font-size="12" font-weight="600" fill="var(--foreground)">Choir Feedback Box</text>
+          <text x="309" y="474" font-size="12" fill="var(--muted-foreground)">External Insert (Ch 05/06)</text>
+
+          <!-- Switch + ME -->
+          <rect x="570" y="25" width="180" height="86" rx="10" fill="var(--content)" stroke="var(--success)" stroke-width="2"/>
+          <text x="584" y="49" font-size="13" font-weight="600" fill="var(--foreground)">Netgear GS316PP</text>
+          <text x="584" y="68" font-size="12" fill="var(--muted-foreground)">16-Port PoE+ (183W)</text>
+          <text x="584" y="88" font-size="12" fill="var(--success)">Plug into AR2412 MONITOR</text>
+
+          <rect x="785" y="20" width="175" height="96" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="800" y="44" font-size="13" font-weight="600" fill="var(--foreground)">Personal Mixers</text>
+          <text x="800" y="64" font-size="12" fill="var(--foreground)">• 8× ME-500 (16 btn)</text>
+          <text x="800" y="82" font-size="12" fill="var(--foreground)">• 2× ME-1 (40 ch)</text>
+          <text x="800" y="100" font-size="12" fill="var(--muted-foreground)">~100–120W PoE total</text>
+
+          <!-- Outputs -->
+          <rect x="570" y="148" width="390" height="150" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="586" y="172" font-size="13" font-weight="600" fill="var(--foreground)">Room &amp; PA Outputs (SQ-5 Rear)</text>
+          <text x="586" y="196" font-size="12" fill="var(--foreground)">• AES Out → Main PA (LR)  [XLR 11–12 analog backup]</text>
+          <text x="586" y="216" font-size="12" fill="var(--foreground)">• Local XLR 01 → Sanctuary Subs (Aux 1 Mono)</text>
+          <text x="586" y="236" font-size="12" fill="var(--foreground)">• Local XLR 02–03 → Foyer Speakers (Mtx 2 Stereo*)</text>
+          <text x="586" y="256" font-size="12" fill="var(--foreground)">• Local XLR 04–05 → Embrace Room (Mtx 3 Stereo*)</text>
+          <text x="586" y="276" font-size="12" fill="var(--muted-foreground)">• Local XLR 06–07 → OBS Analog Backup (Aux 2 Stereo)</text>
+
+          <rect x="570" y="325" width="390" height="105" rx="10" fill="var(--content)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="586" y="349" font-size="13" font-weight="600" fill="var(--foreground)">USB-B 32×32 ↔ Booth PC (Reaper + OBS)</text>
+          <text x="586" y="372" font-size="12" fill="var(--foreground)">• To PC Ch 1–2: Aux 2 Livestream → OBS Studio</text>
+          <text x="586" y="390" font-size="12" fill="var(--foreground)">• To PC Ch 3–4: Mtx 1 To Reaper (WaveCAST/VoxStream)</text>
+          <text x="586" y="408" font-size="12" fill="var(--foreground)">• To PC Ch 5–28: Direct Outs (24ch Multitrack)</text>
+          <text x="586" y="424" font-size="12" fill="var(--muted-foreground)">• From PC: Ch 41/42 PC Audio · Ch 47/48 From Reaper</text>
+
+          <!-- Connections -->
+          <line x1="230" y1="92" x2="292" y2="92" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="230" y1="240" x2="292" y2="262" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="230" y1="350" x2="292" y2="290" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="230" y1="448" x2="292" y2="345" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- SLink AR2412 <-> SQ-5 -->
+          <line x1="390" y1="162" x2="390" y2="192" stroke="var(--primary)" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+          <text x="398" y="182" font-size="12" font-weight="600" fill="var(--primary)">SLink (STP Cat5e/6)</text>
+
+          <!-- AR2412 MONITOR -> Switch -> MEs -->
+          <line x1="485" y1="68" x2="567" y2="68" stroke="var(--success)" stroke-width="2.5" marker-end="url(#arrG)"/>
+          <text x="492" y="59" font-size="12" fill="var(--success)">EtherCon</text>
+          <line x1="750" y1="68" x2="782" y2="68" stroke="var(--success)" stroke-width="2.5" marker-end="url(#arrG)"/>
+
+          <!-- Choir Insert Loop -->
+          <line x1="350" y1="420" x2="350" y2="436" stroke="var(--chart-5)" stroke-width="2" marker-end="url(#arrC)"/>
+          <line x1="430" y1="436" x2="430" y2="420" stroke="var(--chart-5)" stroke-width="2" marker-end="url(#arrC)"/>
+          <text x="494" y="466" font-size="12" fill="var(--chart-5)">Out A/B → In L/R → Out L/R → ST1</text>
+
+          <!-- SQ-5 -> Outputs & USB -->
+          <line x1="485" y1="245" x2="567" y2="225" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="485" y1="382" x2="567" y2="375" stroke="var(--primary)" stroke-width="2.5" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <h3 class="text-sm font-semibold">Suggested Cutover Order (Fastest &amp; Safest)</h3>
+        <ol class="text-xs sm:text-sm space-y-1.5 list-decimal list-inside text-[var(--foreground)]">
+          <li>Rack &amp; power <strong>AR2412</strong>, <strong>Netgear GS316PP</strong>, and <strong>SQ-5</strong>. Run shielded Cat5e/6 from <span class="font-mono">SQ-5 SLink → AR2412 dSNAKE</span> and <span class="font-mono">AR2412 MONITOR → GS316PP</span>.</li>
+          <li>Load your SQ-5 show file and verify <strong>48V OFF</strong> on dynamic/DI channels before plugging in mics.</li>
+          <li>Move <strong>Drum Snake (Si SB 17–23 → SQ-5 Local 1–7)</strong> strictly by Mini Stagebox input # (19→1, 23→2, 20→3, 22→4, 21→5, 18→6, 17→7).</li>
+          <li>Move <strong>Wireless Rack (Si SB 1–5, 8–10 → SQ-5 Local 8–15)</strong>. Leave Rx 09/10 unpatched as spares.</li>
+          <li>Move <strong>Stage/Band Snake (Si Local 1–23 → AR2412 1–24)</strong> — 1:1 confirmed for <strong>Choir R (#6)</strong>, <strong>Click Front (#12)</strong>, <strong>M.D. (#16)</strong>, <strong>Click Drum (#20)</strong>; move <strong>Bass</strong> from 21 → 24 and <strong>Drum TB (SB #24 / SR C-08)</strong> → 21.</li>
+          <li>Wire <strong>Booth sources</strong>: Ambient L (<span class="font-mono">Local 16</span> → <span class="font-mono">Ch 45/46 L</span>), Ambient R (<span class="font-mono">AR2412 #9</span> → <span class="font-mono">Ch 45/46 R</span>), FOH TB (<span class="font-mono">TB XLR</span>), Mac (<span class="font-mono">ST2 TRS</span>), PC (<span class="font-mono">USB-B</span>).</li>
+          <li>Wire <strong>Choir Insert loop</strong>: <span class="font-mono">SQ-5 TRS Out A/B → Feedback Box In L/R → Box Out L/R → SQ-5 ST1 L/R</span> (+4 dBu).</li>
+          <li>Wire <strong>Outputs</strong>: AES Main LR, Subs (<span class="font-mono">XLR 01</span>), Foyer (<span class="font-mono">02–03</span>), Embrace (<span class="font-mono">04–05</span>), check OBS/Reaper over USB-B.</li>
+        </ol>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <h3 class="text-sm font-semibold">Extra Cables / Adapters to Have on Hand</h3>
+        <ul class="text-xs sm:text-sm space-y-1.5 list-disc list-inside text-[var(--foreground)]">
+          <li><strong>Shielded (STP) Cat5e/Cat6 EtherCon</strong> cables: SQ-5 ↔ AR2412 (<span class="font-mono">SLink</span>) + AR2412 <span class="font-mono">MONITOR</span> → GS316PP + runs to 8× ME-500 &amp; 2× ME-1.</li>
+          <li><strong>4× TRS balanced patch cables</strong> (1/4" TRS): Choir Feedback Suppressor send (<span class="font-mono">Out A/B</span>) &amp; return (<span class="font-mono">ST1 L/R</span>).</li>
+          <li><strong>1× Stereo 1/4" TRS pair (or dual 1/4" TS/DI)</strong> for Booth Mac → <span class="font-mono">SQ-5 ST2</span>.</li>
+          <li><strong>1× AES/EBU 110Ω XLR cable</strong> for Main PA LR (or 2× regular XLR for analog backup on <span class="font-mono">Local Out 11–12</span>).</li>
+          <li><strong>USB-B cable</strong> (high-quality, short) from SQ-5 rear to Booth PC (Reaper + OBS).</li>
+          <li><strong>Painters tape / cable labels</strong> for Bass (21→24), Drum TB (SB 24→21), and the 7 drum inputs (SB 17–23 → Local 1–7).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3B: GROUPS, AUXES & ME PATCH -->
+  <section id="tab-buses" class="hidden space-y-4">
+    <!-- Aux vs. Groups Quick Explainer -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Aux vs. Group — What's the Difference?</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Both combine channels into one bus from your SQ-5's <strong>12-bus pool</strong> (6 Aux + 6 Group). The difference is whether each channel gets its own separate volume knob going in.
+          </p>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] mono">Rule: Same balance → Group · Different balance → Aux</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Group (Fixed / Unity Summing)</span>
+            <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] mono">ON / OFF</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Channels assigned to a Group keep the <strong>exact same balance</strong> as your main faders. Best for bundling instruments to compress/EQ together, riding one master fader, or routing clean stems to Main LR &amp; Matrices.
+          </p>
+          <ul class="text-xs space-y-1 list-disc list-inside text-[var(--foreground)]">
+            <li><strong>Group 1 (Drums):</strong> One EQ/Comp &amp; FOH ride for all drums.</li>
+            <li><strong>Group 2 (House):</strong> Lets Foyer (Mtx 2) pull drums down ~19 dB cleanly.</li>
+            <li><strong>Groups 3–6:</strong> Flex 1, Wireless Mics, Clicks &amp; Cue/TB.</li>
+          </ul>
+        </div>
+        <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">Aux (Independent Mix Send)</span>
+            <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] mono">Own Level</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Every channel gets its <strong>own separate send level</strong> (and can be <strong>pre-fader</strong> so FOH rides don't affect it). Best anytime a destination needs a different balance than the room.
+          </p>
+          <ul class="text-xs space-y-1 list-disc list-inside text-[var(--foreground)]">
+            <li><strong>Aux 1 (Sub) &amp; Aux 2 (Livestream):</strong> Custom room-vs-stream balances.</li>
+            <li><strong>Aux 3 (Drums ME):</strong> Pre-fader so FOH Group 1 moves don't change IEMs.</li>
+            <li><strong>Aux 5 (Flex 0):</strong> Custom ME blend · <strong>Aux 4 &amp; 6:</strong> Open spares.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global ME & Bus Config Banner -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-semibold">SQ-5 Bus Config &amp; Global Direct Out Settings</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Set <span class="font-mono">Setup → Mixer Config → Bus Config</span> to <strong>6 Aux + 6 Group</strong> (Aux 4 &amp; Aux 6 open spares). Unassign Group 1–4 members from direct Main LR to avoid double-bussing.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 shrink-0 text-xs mono">
+        <span class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)]">Tap: <strong>Post PEQ</strong></span>
+        <span class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)]">Follow Fader: <strong>OFF</strong></span>
+        <span class="px-2 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)]">Follow Mute: <strong>OFF</strong></span>
+      </div>
+    </div>
+
+    <!-- ME-500 16-Button Visual Faceplate -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">ME-500 Personal Mixer — 16-Button Layout (Aviom-Style)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Buttons 1–3 &amp; 7–16 match your Aviom A320 strip. Click any button to mark patched.</p>
+        </div>
+        <span id="meBtnProgress" class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] mono">0 / 16 patched</span>
+      </div>
+      <div id="me500Grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+    </div>
+
+    <!-- 6 Groups + 6 Auxes -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold">6 Groups (Fixed Summing Buses)</h3>
+          <span class="text-xs text-[var(--muted-foreground)] mono">Group 1–6</span>
+        </div>
+        <div id="groupsList" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold">6 Auxes (Independent Mix Sends)</h3>
+          <span class="text-xs text-[var(--muted-foreground)] mono">4 Used · Aux 4 &amp; 6 Spare</span>
+        </div>
+        <div id="auxesList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- Matrices & Main LR -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold">Matrices (1–3) &amp; Main LR</h3>
+      <div id="matricesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+    </div>
+
+    <!-- ME-1 Extended Slots 17-40 -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-4 py-3 bg-[var(--content)] border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold">ME-1 Extended Slots (17–40)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Individual post-PEQ direct outs for the 2× ME-1 mixers (Keys, Drums, Worship Leader). Ambient L/R separate on 19 &amp; 30 (Ch 45 / 46).</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto scrollbar-thin">
+        <table class="w-full text-left text-xs border-collapse min-w-[540px]">
+          <thead class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+            <tr>
+              <th class="px-4 py-2 font-medium">Slot</th>
+              <th class="px-3 py-2 font-medium">Source</th>
+              <th class="px-3 py-2 font-medium">Mode</th>
+              <th class="px-4 py-2 font-medium">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="me1TableBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: WARNINGS & DROPPED CABLES -->
+  <section id="tab-warnings" class="hidden space-y-4">
+    <div id="warningsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </section>
+
+</div>
+
+<script>
+// Exact verified cable-move dataset cross-referenced from:
+// 1NormalSunday.SSH (CSi. binary patch tables) + scene-12-22-26.json + SQ-5 Master Sheet
+const MOVES = [
+  { id: "ar-slink", panel: "ar-dig", port: "dSNAKE", label: "To SQ-5 SLink", cat: "out", siFrom: "Old Stagebox Cat5 (Slot 1 MADI)", cable: "STP Cat5e/6 EtherCon", sqCh: "Transport", layer: "—", gain: "48 kHz", p48: "—", pol: "—", routing: "Carries all 24 AR2412 inputs (Ch 01–24) & 40 ME outputs", note: "Run shielded (STP) Cat5e/6 between SQ-5 SLink and AR2412 dSNAKE port. AR2412 runs at 48 kHz (SQ-5 converts internally to 96 kHz)." },
+  { id: "ar-mon", panel: "ar-dig", port: "MONITOR", label: "PoE+ Switch (ME)", cat: "out", siFrom: "Old Aviom Card (Slot 2)", cable: "Cat5e/6 → Netgear GS316PP", sqCh: "ME 1–40", layer: "—", gain: "48 kHz", p48: "—", pol: "—", routing: "AR2412 MONITOR → GS316PP → 8× ME-500 + 2× ME-1", warn: "Plug switch into AR2412 MONITOR (NOT SQ-5 SLink).", note: "GS316PP (183W PoE+) replaces ME-U and powers 8× ME-500 + 2× ME-1 (~100–120W max). ME-500 automatically sums paired stereo slots on 1 button." },
+  { id: "ar-exp", panel: "ar-dig", port: "EXPANDER", label: "Unused (Spare)", cat: "util", siFrom: "—", cable: "None", sqCh: "—", layer: "—", gain: "—", p48: "—", pol: "—", routing: "Available for future AB168 expander (+16 XLRs)", note: "Leave unplugged unless adding a future stagebox expander." },
+  { id: "ar-out", panel: "ar-dig", port: "XLR Out 1–12", label: "Spare Outputs", cat: "out", siFrom: "Old Stagebox Out 1–12", cable: "Unassigned (12 free)", sqCh: "—", layer: "—", gain: "—", p48: "—", pol: "—", routing: "Open outputs (stage wedges / Aux 4–6)", note: "All 12 AR2412 outputs are free for future use." },
+
+  // --- AR2412 XLR Inputs 1-24 = Ch 01-24 (1:1) ---
+  { id: "ar-1", panel: "ar", num: 1, label: "Violin", cat: "band", siFrom: "Si Local Mic 1", cable: "Far Left Stage Box (#1)", sqCh: "Ch 01", layer: "B-09", gain: "+23 dB", p48: "OFF", pol: "OFF", routing: "Grp 3 (Flex 1) → LR, Mtx 1–3, ME Btn 13 & ME-1 29", note: "1:1 Ch=Jack. FX4 Acou/Pad Verb (-9.1 dB)." },
+  { id: "ar-2", panel: "ar", num: 2, label: "Voc 1", cat: "vocals", siFrom: "Si Local Mic 2", cable: "Front Left (#2)", sqCh: "Ch 02", layer: "A-01", gain: "+25 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 01", note: "1:1 Ch=Jack. Replaces AviomVoc1 split via post-PEQ direct out." },
+  { id: "ar-3", panel: "ar", num: 3, label: "Aux 1 Guest", cat: "band", siFrom: "Si Local Mic 3", cable: "Front Left (#3)", sqCh: "Ch 03", layer: "B-11", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 3 (Flex 1) → LR, Mtx 1–3, ME Btn 13 & ME-1 31", note: "1:1 Ch=Jack. Sub Aux 1 (-10.2 dB)." },
+  { id: "ar-4", panel: "ar", num: 4, label: "Stomp FL", cat: "drums", siFrom: "Si Local Mic 4", cable: "Front Left (#4)", sqCh: "Ch 04", layer: "B-14", gain: "+25 dB", p48: "OFF", pol: "OFF", routing: "Grp 1 / Aux 3 Drums ME → ME Btn 10, Aux 5 Flex 0 (Btn 12) & ME-1 34", note: "1:1 Ch=Jack. Sub Aux 1 (-6.7 dB)." },
+  { id: "ar-5", panel: "ar", num: 5, label: "Choir L", cat: "choir", siFrom: "Si Local Mic 5 (chr inpt L)", cable: "Front Left (#5)", sqCh: "Ch 05", layer: "C-11 L", gain: "+26 dB", p48: "ON", pol: "Ø ON", routing: "Pair 05/06 → Grp 2 → LR, Mtx 1–3 & ME 35", warn: "48V ON + Ø ON. External Insert ON (Out A/B → Feedback Box → ST1 L/R). Do NOT plug old Mic 25 return here!", note: "1:1 Ch=Jack. Raw Choir L mic moves here; old Mic 25 return retired." },
+  { id: "ar-6", panel: "ar", num: 6, label: "Choir R", cat: "choir", siFrom: "Si Local Mic 6 (Front Left #6)", cable: "Front Left (#6 — tape below port)", sqCh: "Ch 06", layer: "C-11 R", gain: "+26 dB", p48: "ON", pol: "Ø ON", routing: "Pair 05/06 → Grp 2 → LR, Mtx 1–3 & ME 36", warn: "48V ON + Ø ON. External Insert ON. Do NOT plug old Mic 26 return here!", note: "1:1 Ch=Jack. Confirmed Port 6 (V6 & user); old Mic 26 return retired." },
+  { id: "ar-7", panel: "ar", num: 7, label: "Keys L", cat: "band", siFrom: "Si Local Mic 7", cable: "Back Left (#7)", sqCh: "Ch 07", layer: "A-11 L", gain: "+37 dB", p48: "OFF", pol: "OFF", routing: "Pair 07/08 → Grp 2, ME Btn 08 & ME-1 17/18", note: "1:1 Ch=Jack. Confirmed Port 7 = Keys L (scribble KeysL<7>). Sub Aux 1 (-15.2 dB), FX4." },
+  { id: "ar-8", panel: "ar", num: 8, label: "Keys R", cat: "band", siFrom: "Si Local Mic 8", cable: "Back Left (#8)", sqCh: "Ch 08", layer: "A-11 R", gain: "+37 dB", p48: "OFF", pol: "OFF", routing: "Pair 07/08 → Grp 2, ME Btn 08 & ME-1 17/18", note: "1:1 Ch=Jack. Confirmed Port 8 = Keys R (scribble KeysR<8>; NOT Elec 1)." },
+  { id: "ar-9", panel: "ar", num: 9, label: "Ambient R", cat: "util", siFrom: "2nd Room Ambient Mic (replaces Flex/Folk)", cable: "Booth / Room Mic R", sqCh: "Ch 45/46 R", layer: "C-10 R", gain: "+43 dB", p48: "ON", pol: "OFF", routing: "Aux 2 Livestream (-5.2 dB, R), ME Btn 11 & ME-1 30 ONLY (Main LR OFF)", warn: "Keep Main LR OFF! Replaced Flex Port (Folk/Spare); soft-patched into stereo Ch 45/46 (R); 0 spare XLRs remain.", note: "Soft-patched to stereo Ch 45/46 (R) so Ambient L/R share 1 stereo channel; Ch 09 DSP slot is spare. 48V ON, HPF 140 Hz, comp ON. No physical cable move." },
+  { id: "ar-10", panel: "ar", num: 10, label: "Voc 2", cat: "vocals", siFrom: "Si Local Mic 10", cable: "Center Front (#10)", sqCh: "Ch 10", layer: "A-02", gain: "+28 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 02", note: "1:1 Ch=Jack. Replaces AviomVoc2 split via direct out." },
+  { id: "ar-11", panel: "ar", num: 11, label: "Elec 1", cat: "band", siFrom: "Si Local Mic 11", cable: "Center Front (#11)", sqCh: "Ch 11", layer: "A-08", gain: "+21 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 04", note: "1:1 Ch=Jack. Confirmed Port 11 on Si Impact (Local Mic 11). FX4 Acou/Pad Verb." },
+  { id: "ar-12", panel: "ar", num: 12, label: "Click Front", cat: "util", siFrom: "Si Local Mic 12 (Front Click)", cable: "Center Front (#12)", sqCh: "Ch 12", layer: "C-15", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 5 (Clicks, LR OFF) → ME Btn 09", note: "1:1 Ch=Jack. Confirmed Front Click input; monitor-only (Main LR OFF)." },
+  { id: "ar-13", panel: "ar", num: 13, label: "Acou 2", cat: "band", siFrom: "Si Local Mic 13", cable: "Center Front (#13)", sqCh: "Ch 13", layer: "A-07", gain: "+24 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 06", note: "1:1 Ch=Jack. FX4 Acou/Pad Verb (-9.6 dB)." },
+  { id: "ar-14", panel: "ar", num: 14, label: "Voc 3", cat: "vocals", siFrom: "Si Local Mic 14", cable: "Front Right (#14)", sqCh: "Ch 14", layer: "A-03", gain: "+29 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 03", note: "1:1 Ch=Jack. Replaces AviomVoc3 split via direct out." },
+  { id: "ar-15", panel: "ar", num: 15, label: "Acou 1", cat: "band", siFrom: "Si Local Mic 15", cable: "Front Right (#15)", sqCh: "Ch 15", layer: "A-06", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 05", note: "1:1 Ch=Jack. FX4 Acou/Pad Verb (-9.1 dB)." },
+  { id: "ar-16", panel: "ar", num: 16, label: "M.D.", cat: "util", siFrom: "Si Local Mic 16 (Front Right #16)", cable: "Front Right (#16)", sqCh: "Ch 16", layer: "B-15", gain: "+26 dB", p48: "ON", pol: "OFF", routing: "Grp 6 (Cue/TB, LR OFF) → ME Btn 16", note: "1:1 Ch=Jack. Confirmed Port 16 (V6 & user). Monitor-only (Main LR OFF)." },
+  { id: "ar-17", panel: "ar", num: 17, label: "Djembe", cat: "drums", siFrom: "Si Local Mic 17", cable: "Front Right (#17)", sqCh: "Ch 17", layer: "B-12", gain: "+25 dB", p48: "OFF", pol: "Ø ON", routing: "Grp 1 / Aux 3 Drums ME → ME Btn 10 & ME-1 32", note: "1:1 Ch=Jack. Polarity Ø ON. Livestream send was OFF on Si." },
+  { id: "ar-18", panel: "ar", num: 18, label: "Cajon/Stomp", cat: "drums", siFrom: "Si Local Mic 18", cable: "Front Right (#18)", sqCh: "Ch 18", layer: "B-13", gain: "+10 dB", p48: "OFF", pol: "OFF", routing: "Grp 1 / Aux 3 Drums ME → ME Btn 10 & ME-1 33", note: "1:1 Ch=Jack. Sub Aux 1 (-7.2 dB)." },
+  { id: "ar-19", panel: "ar", num: 19, label: "Pad", cat: "band", siFrom: "Si Local Mic 19", cable: "Drum Left Plate (#19)", sqCh: "Ch 19", layer: "A-10", gain: "+16 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 → LR, Mtx 1–3 & ME Btn 14", note: "1:1 Ch=Jack. Sub Aux 1 (-5.3 dB), FX4 (-0.7 dB)." },
+  { id: "ar-20", panel: "ar", num: 20, label: "Click Drum", cat: "util", siFrom: "Si Local Mic 20 (Drum Click)", cable: "Drum Left Plate (#20)", sqCh: "Ch 20", layer: "C-16", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 5 (Clicks, LR OFF) → ME Btn 09", note: "1:1 Ch=Jack. Confirmed Drum Click input; monitor-only (Main LR OFF)." },
+  { id: "ar-21", panel: "ar", num: 21, label: "Drum TB", cat: "util", siFrom: "Si Stagebox 24 (SR C-08)", cable: "Drum Snake (SB #24 / SR C-08)", sqCh: "Ch 21", layer: "B-16", gain: "+34 dB", p48: "ON", pol: "OFF", routing: "Grp 6 (Cue/TB, LR OFF) → ME Btn 16", warn: "RELOCATED: Comes from Mini Stagebox #24 (SR C-08), NOT Si Local 21 (which is Bass!).", note: "1:1 Ch=Jack. 48V ON. Monitor-only (Main LR OFF)." },
+  { id: "ar-22", panel: "ar", num: 22, label: "Elec 2", cat: "band", siFrom: "Unpatched on Si (Far Right #22)", cable: "Far Right Stage Box (#22)", sqCh: "Ch 22", layer: "A-09", gain: "Set fresh", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & Aux 5 Flex 0 (ME Btn 12)", warn: "CH 09 Elec2 <22> was unpatched in 1NormalSunday.SSH — check cable physically & set gain at soundcheck.", note: "1:1 Ch=Jack. Gate ON (Thr -58 dB, Rng 60 dB)." },
+  { id: "ar-23", panel: "ar", num: 23, label: "Voc 4", cat: "vocals", siFrom: "Si Local Mic 23", cable: "Far Right Stage Box (#23)", sqCh: "Ch 23", layer: "A-04", gain: "+30 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & Aux 5 Flex 0 (ME Btn 12)", note: "1:1 Ch=Jack. Replaces AviomVoc4 split via direct out." },
+  { id: "ar-24", panel: "ar", num: 24, label: "Bass", cat: "band", siFrom: "Si Local Mic 21", cable: "Stage / Booth Direct", sqCh: "Ch 24", layer: "A-05", gain: "+18 dB", p48: "OFF", pol: "OFF", routing: "Grp 2 (House) → LR, Mtx 1–3 & ME Btn 07", warn: "PORT SHIFT: Move Bass cable from Si Local 21 → AR2412 #24 (Ch 24)!", note: "1:1 Ch=Jack. Sub Aux 1 (-6.6 dB). Heavy +13 dB comp makeup on Si scene." },
+
+  // --- SQ-5 Local XLR Inputs 1-16 = Ch 25-40 (Local # + 24) ---
+  { id: "sq-1", panel: "sq-xlr", num: 1, label: "Kick", cat: "drums", siFrom: "Si Stagebox 19 (SR C-03)", cable: "Drum Snake (SB #19 / SR C-03)", sqCh: "Ch 25", layer: "B-01", gain: "+25 dB", p48: "OFF", pol: "OFF", routing: "Grp 1 / Aux 3 → ME 15 & 20", note: "Local #1 (+24 = Ch 25). Gate ON. Sub Aux 1 (+0.3 dB)." },
+  { id: "sq-2", panel: "sq-xlr", num: 2, label: "Snare", cat: "drums", siFrom: "Si Stagebox 23 (SR C-07)", cable: "Drum Snake (SB #23 / SR C-07)", sqCh: "Ch 26", layer: "B-02", gain: "+12 dB", p48: "OFF", pol: "Ø ON", routing: "Grp 1 / Aux 3 → ME 15 & 21", note: "Local #2 (+24 = Ch 26). Polarity Ø ON. Gate ON. FX2 & FX3 (NOT Sub)." },
+  { id: "sq-3", panel: "sq-xlr", num: 3, label: "OH L", cat: "drums", siFrom: "Si Stagebox 20 (SR C-04)", cable: "Drum Snake (SB #20 / SR C-04)", sqCh: "Ch 27", layer: "B-07 L", gain: "+8 dB", p48: "ON", pol: "OFF", routing: "Pair 27/28 → Grp 1 / Aux 3, ME 27", note: "Local #3 (+24 = Ch 27). 48V ON. Odd/even stereo pair 27/28." },
+  { id: "sq-4", panel: "sq-xlr", num: 4, label: "OH R", cat: "drums", siFrom: "Si Stagebox 22 (SR C-06)", cable: "Drum Snake (SB #22 / SR C-06)", sqCh: "Ch 28", layer: "B-07 R", gain: "+6 dB", p48: "ON", pol: "OFF", routing: "Pair 27/28 → Grp 1 / Aux 3, ME 28", note: "Local #4 (+24 = Ch 28). 48V ON. Odd/even stereo pair 27/28." },
+  { id: "sq-5", panel: "sq-xlr", num: 5, label: "Hi Tom", cat: "drums", siFrom: "Si Stagebox 21 (SR C-05)", cable: "Drum Snake (SB #21 / SR C-05)", sqCh: "Ch 29", layer: "B-03", gain: "+11 dB", p48: "ON", pol: "OFF", routing: "Grp 1 / Aux 3 → ME 15 & 22", note: "Local #5 (+24 = Ch 29). 48V ON. Gate ON. FX2 Drum Plate (+3.9 dB)." },
+  { id: "sq-6", panel: "sq-xlr", num: 6, label: "Mid Tom", cat: "drums", siFrom: "Si Stagebox 18 (SR C-02)", cable: "Drum Snake (SB #18 / SR C-02)", sqCh: "Ch 30", layer: "B-04", gain: "+12 dB", p48: "ON", pol: "OFF", routing: "Grp 1 / Aux 3 → ME 15 & 23", note: "Local #6 (+24 = Ch 30). 48V ON. Gate ON. FX2 Drum Plate (+4.1 dB)." },
+  { id: "sq-7", panel: "sq-xlr", num: 7, label: "Low Tom", cat: "drums", siFrom: "Si Stagebox 17 (SR C-01)", cable: "Drum Snake (SB #17 / SR C-01)", sqCh: "Ch 31", layer: "B-05", gain: "+14 dB", p48: "ON", pol: "OFF", routing: "Grp 1 / Aux 3 → ME 15 & 24", note: "Local #7 (+24 = Ch 31). 48V ON. Gate ON. Sub Aux 1 (-0.2 dB), FX2 (+4.5 dB)." },
+  { id: "sq-8", panel: "sq-xlr", num: 8, label: "Yel-Gre Mic", cat: "wireless", siFrom: "Si Stagebox 10", cable: "Wireless Rack (Rx 08)", sqCh: "Ch 32", layer: "C-07", gain: "+15 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #8 (+24 = Ch 32). All 8 wireless mics contiguous on Ch 32–39." },
+  { id: "sq-9", panel: "sq-xlr", num: 9, label: "Pastor", cat: "wireless", siFrom: "Si Stagebox 1", cable: "Wireless Rack (Rx 01)", sqCh: "Ch 33", layer: "A-16", gain: "+25 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #9 (+24 = Ch 33). Boosted in Livestream (+4.3 dB)." },
+  { id: "sq-10", panel: "sq-xlr", num: 10, label: "Wht Mic", cat: "wireless", siFrom: "Si Stagebox 3", cable: "Wireless Rack (Rx 02)", sqCh: "Ch 34", layer: "C-01", gain: "+16 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #10 (+24 = Ch 34). Old SB #3 (NOT #2) is White Mic." },
+  { id: "sq-11", panel: "sq-xlr", num: 11, label: "Blu Mic", cat: "wireless", siFrom: "Si Stagebox 2", cable: "Wireless Rack (Rx 03)", sqCh: "Ch 35", layer: "C-02", gain: "+23 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #11 (+24 = Ch 35). Old SB #2 (NOT #3) is Blue Mic." },
+  { id: "sq-12", panel: "sq-xlr", num: 12, label: "Headset", cat: "wireless", siFrom: "Si Stagebox 9", cable: "Wireless Rack (Rx 04)", sqCh: "Ch 36", layer: "C-03", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #12 (+24 = Ch 36). Boosted in Livestream (+6.1 dB)." },
+  { id: "sq-13", panel: "sq-xlr", num: 13, label: "Gray Mic", cat: "wireless", siFrom: "Si Stagebox 4", cable: "Wireless Rack (Rx 05)", sqCh: "Ch 37", layer: "C-04", gain: "+16 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #13 (+24 = Ch 37). FX1 Voc Reverb (-0.9 dB)." },
+  { id: "sq-14", panel: "sq-xlr", num: 14, label: "Red Mic", cat: "wireless", siFrom: "Si Stagebox 5", cable: "Wireless Rack (Rx 06)", sqCh: "Ch 38", layer: "C-05", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #14 (+24 = Ch 38). FX1 Voc Reverb (-0.4 dB)." },
+  { id: "sq-15", panel: "sq-xlr", num: 15, label: "Orange Mic", cat: "wireless", siFrom: "Si Stagebox 8", cable: "Wireless Rack (Rx 07)", sqCh: "Ch 39", layer: "C-06", gain: "+20 dB", p48: "OFF", pol: "OFF", routing: "Grp 4 (Wireless) → LR, Mtx 1–3, ME 16", note: "Local #15 (+24 = Ch 39). FX1 Voc Reverb (-0.2 dB)." },
+  { id: "sq-16", panel: "sq-xlr", num: 16, label: "Ambient L", cat: "util", siFrom: "Si Local Mic 24", cable: "Booth / Room Mic L", sqCh: "Ch 45/46 L", layer: "C-10 L", gain: "+43 dB", p48: "ON", pol: "OFF", routing: "Aux 2 Livestream (-5.2 dB, L), ME Btn 11 & ME-1 19 ONLY (Main LR OFF)", warn: "Keep Main LR OFF! Old Si Local 24 → SQ-5 Local 16 (soft-patched into stereo Ch 45/46 L).", note: "Soft-patched to stereo Ch 45/46 (L) with Ambient R (AR2412 #9); Ch 40 DSP slot is spare. 48V ON. No physical cable move." },
+
+  // --- SQ-5 Special Inputs ---
+  { id: "sq-tb", panel: "sq-spec", port: "TB XLR", label: "FOH Talkback", cat: "util", siFrom: "Si Local Mic 29", cable: "Booth Desk TB Mic", sqCh: "Dedicated TB", layer: "SoftKey 6", gain: "+47 dB", p48: "OFF", pol: "OFF", routing: "Grp 6 (Cue/TB, LR OFF) → ME Btn 16", note: "Separate from Local 1–16 & Ch 01–48! Do NOT copy Si's accidental House/FX1 sends." },
+  { id: "sq-st1", panel: "sq-spec", port: "ST1 TRS L/R", label: "Choir Ins Rtn", cat: "choir", siFrom: "Si Local Mic 25 & 26", cable: "2× 1/4\" TRS from Feedback Box Out", sqCh: "Ch 05/06 Ins", layer: "Processing", gain: "+4 dBu", p48: "N/A", pol: "—", routing: "Returns inside Ch 05/06 (0 DSP ch)", warn: "Replaces old ChoirL+/R+ XLR returns (Mic 25/26). Use balanced TRS cables (+4 dBu).", note: "Toggle in/out with Insert In button on Ch 05/06." },
+  { id: "sq-st2", panel: "sq-spec", port: "ST2 TRS L/R", label: "Mac Audio", cat: "util", siFrom: "Si Local Mic 30 (iMac)", cable: "Booth Mac Line Out (Stereo TRS)", sqCh: "Ch 43/44", layer: "C-13", gain: "-4 dB", p48: "N/A", pol: "OFF", routing: "Grp 2 → LR, Aux 2 Livestream, ME 39–40", note: "Upgrades mono Si iMac input to stereo line input on SQ-5." },
+  { id: "sq-st3", panel: "sq-spec", port: "ST3 3.5mm", label: "ST3 Unused", cat: "util", siFrom: "Cleared (no ATEM)", cable: "None (Unplugged)", sqCh: "Jack Spare", layer: "—", gain: "—", p48: "N/A", pol: "—", routing: "Unplugged/spare jack (Ch 45/46 DSP pair used by Ambient L/R)", note: "3.5mm jack is open/unused because Ch 45/46 DSP pair is soft-patched to Local 16 (Ambient L) + SLink 09 (Ambient R). Ch 09 & Ch 40 DSP slots are open spares." },
+  { id: "sq-usb", panel: "sq-spec", port: "USB-B 32×32", label: "PC / Reaper / OBS", cat: "out", siFrom: "Si USB Card Ch 29–32 + 24 DOuts", cable: "USB-B cable → Booth PC", sqCh: "In: 41/42, 47/48", layer: "C-12, C-14", gain: "Digital", p48: "N/A", pol: "—", routing: "Out: Ch 1–2 OBS, Ch 3–4 Reaper Mtx 1, Ch 5–28 Direct Outs", warn: "Assign USB-B output slots explicitly in SQ-5 I/O so Aux 2 (1–2), Mtx 1 (3–4), and 24 multitrack Direct Outs don't collide.", note: "Replaces Si Impact's MADI/USB combo card." },
+
+  // --- SQ-5 Outputs ---
+  { id: "out-slink", panel: "sq-out", port: "SLink", label: "To AR2412", cat: "out", siFrom: "Old Stagebox Cat5", cable: "STP Cat5e/6 EtherCon", sqCh: "dSNAKE", layer: "—", gain: "48 kHz", p48: "—", pol: "—", routing: "Bidirectional link to AR2412 (Ch 01–24 In / 12 Out / 40 ME)", note: "Verify SLink link LED locks solid after powering both units." },
+  { id: "out-aes", panel: "sq-out", port: "AES Out", label: "Main PA (L/R)", cat: "out", siFrom: "Old Si AES Out 01 (V6 confirmed)", cable: "Existing AES/EBU 110Ω XLR", sqCh: "Main LR", layer: "Master", gain: "-4.9 dB", p48: "—", pol: "—", routing: "Main LR → Sanctuary PA", note: "Confirmed in V6 doc: Main PA already runs off AES Out 01! Local XLR Out 11–12 stays free as analog backup." },
+  { id: "out-1", panel: "sq-out", port: "XLR Out 1", label: "Subs (Aux 1)", cat: "out", siFrom: "Old Local XLR Out 2", cable: "Sub Amp XLR", sqCh: "Aux 1 (Mono)", layer: "D-08", gain: "-0.7 dB", p48: "—", pol: "—", routing: "Sanctuary Subwoofers", note: "Old Si Impact Mix 08 Sub was on Local XLR Out 2." },
+  { id: "out-23", panel: "sq-out", port: "XLR Out 2–3", label: "Foyer (Mtx 2)", cat: "out", siFrom: "Old Aviom 15 (verify)", cable: "Foyer Amp XLR pair", sqCh: "Matrix 2", layer: "D-10", gain: "-9.7 dB", p48: "—", pol: "—", routing: "Foyer Speakers (Drums -19 dB vs House)", note: "Stereo pair on XLR 2–3 (use Out 2 only if running mono)." },
+  { id: "out-45", panel: "sq-out", port: "XLR Out 4–5", label: "Embrace (Mtx 3)", cat: "out", siFrom: "New Zone Matrix", cable: "Embrace Room XLR pair", sqCh: "Matrix 3", layer: "D-11", gain: "0.0 dB", p48: "—", pol: "—", routing: "Embrace Conference Room", note: "Stereo pair on XLR 4–5 (use Out 4 only if running mono)." },
+  { id: "out-67", panel: "sq-out", port: "XLR Out 6–7", label: "OBS Backup", cat: "out", siFrom: "Old Local XLR Out 7/8", cable: "Optional Analog XLRs", sqCh: "Aux 2 (St)", layer: "D-16", gain: "-11.2 dB", p48: "—", pol: "—", routing: "Analog backup for Livestream (primary = USB-B Ch 1–2)", note: "Only plug in if OBS isn't taking USB-B Ch 1–2 directly." },
+  { id: "out-ab", panel: "sq-out", port: "TRS Out A/B", label: "Choir Ins Send", cat: "choir", siFrom: "Old Local XLR Out 15/16", cable: "2× 1/4\" TRS → Feedback Box In", sqCh: "Ch 05/06 Send", layer: "Processing", gain: "+4 dBu", p48: "—", pol: "—", routing: "Outboard Choir Feedback Suppressor In L/R", note: "Replaces old Si Impact Direct Out (XLR 15/16). Returns via Local ST1 TRS." },
+];
+
+const WARNINGS = [
+  { sev: "high", title: "Drum Snake Mapping by Input # (SB 17–24 = SR C-01–08)", body: "Soundcraft Card C labels inputs 17–24 as SR C-01..C-08: SB #19 (C-03)→SQ-5 1 (Kick), SB #23 (C-07)→SQ-5 2 (Snare), SB #20 (C-04)→SQ-5 3 (OH L), SB #22 (C-06)→SQ-5 4 (OH R), SB #21 (C-05)→SQ-5 5 (Hi Tom), SB #18 (C-02)→SQ-5 6 (Mid Tom), SB #17 (C-01)→SQ-5 7 (Low Tom), and SB #24 (C-08)→AR2412 #21 (Drum TB)." },
+  { sev: "high", title: "Bass moved from Si Local 21 → AR2412 #24", body: "On Si Impact, Bass is on Local Mic 21. On AR2412 it moves to Port 24 so Drum TB (old Stagebox #24) can sit on Port 21 next to Drum Click (20) and Pad (19)." },
+  { sev: "med", title: "Dropped Inputs (0 Spare XLRs Remaining)", body: "Replaced Flex Port / Folk (AR2412 #9) with Ambient R. Dropped from permanent patch: Folk (Si Local 9), ATEM L/R (Si Local 31/32), Rx 09 Green Mic (Si SB 6), and Rx 10 YellowGenia (Si SB 7). To use Rx 09/10 or Folk later, swap an unused channel or add an AB168 expander." },
+  { sev: "med", title: "Elec 1 confirmed Port 11 · Elec 2 Port 22", body: "V6 + SSH confirm Elec 1 = Port 11 (NOT 8) and Elec 2 = Far Right Box Port 22 (note CH 09 Elec2 was soft-unpatched in 1NormalSunday.SSH, so set fresh gain at soundcheck)." },
+  { sev: "med", title: "Netgear GS316PP goes on AR2412 MONITOR port", body: "Do NOT plug the PoE+ switch directly into the SQ-5 SLink port. Wire SQ-5 SLink → AR2412 dSNAKE → AR2412 MONITOR → Netgear GS316PP → 8× ME-500 + 2× ME-1." },
+  { sev: "med", title: "USB-B Output Channel Map (Reaper Multitrack)", body: "On Si Impact you recorded 24 direct outs over USB to Reaper. Explicitly assign SQ-5 USB-B outputs: Ch 1–2 Aux 2 Livestream (OBS), Ch 3–4 Matrix 1 To Reaper, Ch 5–28 Channel Direct Outs (24ch multitrack)." },
+  { sev: "low", title: "Confirmed 1:1 Moves: Choir R (#6), Keys L/R (#7/#8), Clicks (#12 & #20), M.D. (#16), AES Out", body: "All confirmed: Choir R = AR2412 #6, Keys L = #7, Keys R = #8 (matches scribble strip), Front Click = #12, M.D. = #16, Drum Click = #20, and Main PA already runs off AES Out 01." },
+  { sev: "low", title: "Old Cables Eliminated by Choir Insert & Dedicated TB", body: "Retired during cutover: Si Local 25/26 (ChoirL+/R+ XLR returns → replaced by ST1 TRS), Si Local XLR Out 15/16 (Choir sends → replaced by TRS Out A/B), and Si Local 29 (FOH TB → moved to Dedicated TB XLR)." },
+  { sev: "low", title: "Legacy Muted Outputs (Do Not Move)", body: "MTX 03 OLD DELAY (Si Local XLR Out 1 & 12), MTX 04 OLD SUBS (unpatched), and CH 50 'na' (SB Out 12) are legacy/muted in Si Impact — leave unpatched on SQ-5 unless still physically wired to an amp." },
+];
+
+const STORAGE_KEY = "sq5_cutover_done_v1";
+function loadDone() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+let done = loadDone();
+let selectedId = "ar-6";
+let activeTab = "panel";
+let activeFilter = "all";
+let searchQuery = "";
+
+function saveDone() {
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...done]));
+    }
+  } catch (e) {
+    // Sandboxed iframe: keep state in memory for this session
+  }
+}
+
+function toggleDone(id) {
+  if (done.has(id)) done.delete(id);
+  else done.add(id);
+  saveDone();
+  renderAll();
+}
+
+function matchesSearch(m) {
+  if (!searchQuery) return true;
+  const q = searchQuery.toLowerCase();
+  const hay = [m.port, m.num, m.label, m.siFrom, m.cable, m.sqCh, m.layer, m.routing, m.note, m.warn].filter(Boolean).join(" ").toLowerCase();
+  return hay.includes(q);
+}
+
+function jackCardHtml(m) {
+  const isSel = m.id === selectedId;
+  const isDone = done.has(m.id);
+  const dim = !matchesSearch(m) ? "opacity-25" : "";
+  const title = m.num ? String(m.num).padStart(2, "0") : m.port;
+  return `
+    <button type="button" data-id="${m.id}" class="jack-btn cat-bar-${m.cat} ${isSel ? "selected" : ""} ${isDone ? "done" : ""} ${dim} text-left rounded-lg bg-[var(--content)] border border-[var(--border)] px-2 py-2 cursor-pointer flex flex-col justify-between min-h-[68px] w-full min-w-0">
+      <div class="flex items-center justify-between gap-1 w-full">
+        <span class="text-xs font-bold mono truncate">${title}</span>
+        <span class="flex items-center gap-0.5 shrink-0">
+          ${m.warn ? '<span class="text-xs text-[var(--warning)] leading-none" title="Check physically">▲</span>' : ""}
+          ${isDone ? '<span class="text-xs text-[var(--success)] font-bold leading-none">✓</span>' : ""}
+        </span>
+      </div>
+      <div class="text-xs font-medium text-[var(--foreground)] truncate w-full mt-1">${m.label}</div>
+      <div class="text-xs text-[var(--muted-foreground)] truncate w-full mono">${m.sqCh}</div>
+    </button>
+  `;
+}
+
+function renderPanels() {
+  const arDig = document.getElementById("ar-digital-grid");
+  const arXlr = document.getElementById("ar-xlr-grid");
+  const sqXlr = document.getElementById("sq-xlr-grid");
+  const sqSpec = document.getElementById("sq-special-grid");
+  const sqOut = document.getElementById("sq-out-grid");
+
+  arDig.innerHTML = MOVES.filter(m => m.panel === "ar-dig").map(jackCardHtml).join("");
+  arXlr.innerHTML = MOVES.filter(m => m.panel === "ar").map(jackCardHtml).join("");
+  sqXlr.innerHTML = MOVES.filter(m => m.panel === "sq-xlr").map(jackCardHtml).join("");
+  sqSpec.innerHTML = MOVES.filter(m => m.panel === "sq-spec").map(jackCardHtml).join("");
+  sqOut.innerHTML = MOVES.filter(m => m.panel === "sq-out").map(jackCardHtml).join("");
+
+  document.querySelectorAll(".jack-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedId = btn.dataset.id;
+      renderPanels();
+      renderDetail();
+      if (window.innerWidth < 1024) {
+        document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  });
+}
+
+function renderDetail() {
+  const card = document.getElementById("detailCard");
+  const m = MOVES.find(x => x.id === selectedId);
+  if (!m) return;
+  const isDone = done.has(m.id);
+  const destUnit = m.panel.startsWith("ar") ? "AR2412" : "SQ-5 Rear";
+  const destPort = m.num ? (m.panel === "ar" ? `SLink XLR ${String(m.num).padStart(2, "0")}` : `Local XLR ${String(m.num).padStart(2, "0")}`) : m.port;
+
+  card.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] font-medium">
+          <span class="w-2.5 h-2.5 rounded-full dot-${m.cat}"></span>
+          <span>${destUnit} · ${destPort}</span>
+        </div>
+        <h3 class="text-lg font-semibold leading-tight mt-0.5">${m.label}</h3>
+      </div>
+      <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] mono shrink-0">${m.sqCh}</span>
+    </div>
+
+    <div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-3 space-y-2">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-medium">1. Unplug From (Si Impact)</div>
+        <div class="text-sm font-semibold mt-0.5">${m.siFrom}</div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+        <span class="flex-1 h-px bg-[var(--border)]"></span>
+        <span>MOVE CABLE</span>
+        <span class="flex-1 h-px bg-[var(--border)]"></span>
+      </div>
+      <div>
+        <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-medium">2. Plug Into (New Rig)</div>
+        <div class="text-sm font-semibold text-[var(--primary)] mt-0.5">${destUnit} → ${destPort}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${m.cable}</div>
+      </div>
+    </div>
+
+    ${m.warn ? `
+      <div class="rounded-lg border border-[var(--warning)] bg-[var(--content)] p-2.5 text-xs">
+        <div class="font-semibold text-[var(--warning)] mb-0.5">▲ Check Physically</div>
+        <div>${m.warn}</div>
+      </div>
+    ` : ""}
+
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+        <div class="text-xs text-[var(--muted-foreground)]">Gain</div>
+        <div class="text-xs font-semibold mono mt-0.5">${m.gain}</div>
+      </div>
+      <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+        <div class="text-xs text-[var(--muted-foreground)]">+48V</div>
+        <div class="text-xs font-semibold mono mt-0.5 ${m.p48.startsWith("ON") ? "text-[var(--warning)]" : ""}">${m.p48}</div>
+      </div>
+      <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+        <div class="text-xs text-[var(--muted-foreground)]">Polarity</div>
+        <div class="text-xs font-semibold mono mt-0.5">${m.pol}</div>
+      </div>
+    </div>
+
+    <div class="space-y-1.5 text-xs">
+      <div class="flex justify-between gap-2 border-b border-[var(--card-border)] pb-1.5">
+        <span class="text-[var(--muted-foreground)]">Layer / Fader</span>
+        <span class="font-medium mono text-right">${m.layer}</span>
+      </div>
+      <div class="flex justify-between gap-2 border-b border-[var(--card-border)] pb-1.5">
+        <span class="text-[var(--muted-foreground)]">Routing</span>
+        <span class="font-medium text-right">${m.routing}</span>
+      </div>
+      <div class="text-[var(--muted-foreground)] pt-0.5 leading-relaxed">${m.note}</div>
+    </div>
+
+    <button id="toggleDoneBtn" type="button" class="w-full py-2.5 px-3 rounded-lg text-sm font-semibold border cursor-pointer transition-colors ${isDone ? "bg-[var(--content)] border-[var(--success)] text-[var(--success)]" : "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]"}">
+      ${isDone ? "✓ Plugged In (Click to Undo)" : "Mark Plugged In"}
+    </button>
+  `;
+
+  document.getElementById("toggleDoneBtn").addEventListener("click", () => toggleDone(m.id));
+}
+
+function renderChecklist() {
+  const groups = [
+    { title: "Step 1 · Network & Digital Links", items: MOVES.filter(m => ["ar-slink", "ar-mon", "out-slink", "sq-usb", "sq-st2"].includes(m.id)) },
+    { title: "Step 2 · Drum Snake (Si SB 17–23 → SQ-5 Local 1–7)", items: MOVES.filter(m => m.panel === "sq-xlr" && m.num <= 7) },
+    { title: "Step 3 · Wireless Rack (Si SB 1–5, 8–10 → SQ-5 Local 8–15)", items: MOVES.filter(m => m.panel === "sq-xlr" && m.num >= 8 && m.num <= 15) },
+    { title: "Step 4 · Booth Mics & Choir External Insert", items: MOVES.filter(m => ["sq-16", "sq-tb", "out-ab", "sq-st1"].includes(m.id)) },
+    { title: "Step 5 · Stage / Band Snake (AR2412 SLink 1–24)", items: MOVES.filter(m => m.panel === "ar") },
+    { title: "Step 6 · Room & PA Outputs (SQ-5 Rear)", items: MOVES.filter(m => m.panel === "sq-out" && m.id !== "out-slink" && m.id !== "out-ab") },
+  ];
+
+  const container = document.getElementById("checklistContainer");
+  let html = "";
+
+  for (const g of groups) {
+    const filtered = g.items.filter(m => {
+      if (!matchesSearch(m)) return false;
+      if (activeFilter === "todo" && done.has(m.id)) return false;
+      if (activeFilter === "warn" && !m.warn) return false;
+      if (activeFilter === "ar" && !m.panel.startsWith("ar")) return false;
+      if (activeFilter === "sq" && !m.panel.startsWith("sq-xlr") && !m.panel.startsWith("sq-spec")) return false;
+      if (activeFilter === "out" && m.panel !== "sq-out" && m.panel !== "ar-dig") return false;
+      return true;
+    });
+    if (!filtered.length) continue;
+
+    html += `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-semibold">${g.title}</h3>
+          <span class="text-xs text-[var(--muted-foreground)] mono">${filtered.filter(x => done.has(x.id)).length}/${filtered.length}</span>
+        </div>
+        <div class="divide-y divide-[var(--card-border)]">
+          ${filtered.map(m => {
+            const isDone = done.has(m.id);
+            const dest = m.panel === "ar" ? `AR2412 #${String(m.num).padStart(2, "0")}` : m.panel === "sq-xlr" ? `SQ-5 XLR ${String(m.num).padStart(2, "0")}` : `${m.panel.startsWith("ar") ? "AR2412" : "SQ-5"} ${m.port}`;
+            return `
+              <label class="flex items-start gap-3 px-4 py-2.5 cursor-pointer hover:bg-[var(--content)] ${isDone ? "opacity-55" : ""}">
+                <input type="checkbox" data-check="${m.id}" ${isDone ? "checked" : ""} class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0 cursor-pointer" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span class="w-2 h-2 rounded-full dot-${m.cat} shrink-0"></span>
+                    <span class="text-sm font-semibold ${isDone ? "line-through" : ""}">${m.label}</span>
+                    <span class="text-xs text-[var(--muted-foreground)] mono">${m.sqCh}</span>
+                    ${m.warn ? '<span class="text-xs text-[var(--warning)] font-medium">▲ check</span>' : ""}
+                  </div>
+                  <div class="text-xs mt-0.5">
+                    <span class="text-[var(--muted-foreground)]">From:</span> <span class="font-medium">${m.siFrom}</span>
+                    <span class="text-[var(--muted-foreground)] mx-1.5">→</span>
+                    <span class="text-[var(--muted-foreground)]">To:</span> <span class="font-semibold text-[var(--primary)]">${dest}</span>
+                    <span class="text-[var(--muted-foreground)] ml-2">(${m.cable})</span>
+                  </div>
+                  ${m.warn ? `<div class="text-xs text-[var(--warning)] mt-0.5">${m.warn}</div>` : ""}
+                </div>
+                <div class="hidden sm:block text-right text-xs mono text-[var(--muted-foreground)] shrink-0">
+                  <div>${m.gain}</div>
+                  <div>${m.p48 !== "—" && m.p48 !== "N/A" ? `48V:${m.p48}` : ""} ${m.pol === "Ø ON" ? "Ø" : ""}</div>
+                </div>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html || `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">No matching cables for this filter.</div>`;
+
+  container.querySelectorAll("input[data-check]").forEach(cb => {
+    cb.addEventListener("change", () => toggleDone(cb.dataset.check));
+  });
+}
+
+function renderWarnings() {
+  const list = document.getElementById("warningsList");
+  const sevStyle = {
+    high: "border-[var(--error)]",
+    med: "border-[var(--warning)]",
+    low: "border-[var(--border)]",
+  };
+  const sevLabel = {
+    high: '<span class="text-xs font-semibold text-[var(--error)] uppercase">Verify First</span>',
+    med: '<span class="text-xs font-semibold text-[var(--warning)] uppercase">Heads Up</span>',
+    low: '<span class="text-xs font-medium text-[var(--muted-foreground)] uppercase">Retired / Note</span>',
+  };
+  list.innerHTML = WARNINGS.map(w => `
+    <div class="bg-[var(--card)] border ${sevStyle[w.sev]} rounded-xl p-4 space-y-1.5">
+      <div class="flex items-center justify-between gap-2">${sevLabel[w.sev]}</div>
+      <h3 class="text-sm font-semibold">${w.title}</h3>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${w.body}</p>
+    </div>
+  `).join("");
+  document.getElementById("warnCount").textContent = WARNINGS.length;
+}
+
+const BUS_GROUPS = [
+  { id: "grp-1", name: "Group 1: Drums & Perc", type: "Stereo", lr: true, feeds: "Ch 04, 17–18, 25–31 (10 ch) + FX 2 & FX 3", dest: "Main LR + Matrices 1–3 (ME uses Aux 3)", note: "Bus Comp: -22 dB thr, 1.9:1, 12/160ms, +4 dB · EQ: -5 dB @ 355 Hz, +1 dB @ 1.25 kHz." },
+  { id: "grp-2", name: "Group 2: House (Non-Drums)", type: "Stereo", lr: true, feeds: "Voc 1–4, Bass, Acou 1–2, Elec 1–2, Pad, Keys, Choir, PC, Mac + FX 1 & FX 4", dest: "Main LR + Matrices 1–3", note: "Unassign members from direct Main LR. Enables -19 dB drum reduction in Foyer." },
+  { id: "grp-3", name: "Group 3: Flex 1", type: "Stereo/Mono", lr: true, feeds: "Violin (Ch 01) + Aux 1 Guest (Ch 03)", dest: "Main LR + Mtx 1–3 + ME Btn 13", note: "Matches Si Impact Flex1 bus." },
+  { id: "grp-4", name: "Group 4: Wireless Mics", type: "Mono", lr: true, feeds: "Pastor (Ch 33) + Rx 02–08 (Ch 32, 34–39)", dest: "Main LR + Mtx 1–3 + ME Btn 15", note: "Keep Group 4 fader @ 0 dB during sermon." },
+  { id: "grp-5", name: "Group 5: Clicks", type: "Mono", lr: false, feeds: "Click Front (Ch 12) + Click Drum (Ch 20)", dest: "ME Btn 09 ONLY", note: "Main LR OFF. Keep @ 0 dB." },
+  { id: "grp-6", name: "Group 6: Cue / TB", type: "Mono", lr: false, feeds: "M.D. (Ch 16) + Drum TB (Ch 21) + FOH TB XLR", dest: "ME Btn 16 ONLY", note: "Main LR OFF. Keep @ 0 dB. Cleanly separated from Pastor/Wireless." },
+];
+
+const BUS_AUXES = [
+  { id: "aux-1", name: "Aux 1: Sub", type: "Mono", lr: false, feeds: "Kick (+0.3), Low Tom (-0.2), Pad (-5.3), Bass (-6.6), Stomp (-6.7), Cajon (-7.2), Aux 1 (-10.2), Keys (-15.2), PC (-21.0)", dest: "Local XLR Out 01 → Subs", note: "Snare OFF." },
+  { id: "aux-2", name: "Aux 2: Livestream", type: "Stereo", lr: false, feeds: "Post-fader mix + Amb L/R (-5.2) + all 4 FX + boosted Pastor (+4.3) & Headset (+6.1)", dest: "USB-B Ch 1–2 (backup XLR 06–07)", note: "Excludes Click / M.D. / TB. GEQ dips 400 Hz–1.6 kHz." },
+  { id: "aux-3", name: "Aux 3: Drums ME", type: "Mono, Pre-Fader", lr: false, feeds: "10 Drum/Perc ch (Ch 04, 17–18, 25–31) + FX 2 (-4.6) & FX 3 (-18.6)", dest: "ME Btn 10 (Drums)", note: "Separate from FOH Group 1 rides, mirroring Si DrumsAviom." },
+  { id: "aux-4", name: "Aux 4: Open Spare", type: "Spare", lr: false, feeds: "Unassigned (freed by stereo Ch 45/46 Ambient L/R)", dest: "Available for future wedge / mix", note: "ME Btn 11 now pulls Ch 45/46 Direct Out directly — no Aux bus needed." },
+  { id: "aux-5", name: "Aux 5: Flex 0", type: "Mono, Pre-Fader", lr: false, feeds: "Elec 2 (Ch 22) + Voc 4 (Ch 23) + Stomp FL (Ch 04)", dest: "ME Btn 12 (Flex 0)", note: "Flexible utility submix for ME-500." },
+  { id: "aux-6", name: "Aux 6: Open Spare", type: "Spare", lr: false, feeds: "Unassigned (Flex 2 canceled)", dest: "Available for future wedge / mix", note: "Ready whenever you need another Aux send." },
+];
+
+const BUS_MATRICES = [
+  { id: "mtx-lr", name: "Main LR (PA)", type: "Stereo", dest: "AES Out (XLR 11–12 backup)", note: "Fed by Groups 1–4. Verify 48/96 kHz sample rate." },
+  { id: "mtx-1", name: "Matrix 1: To Reaper", type: "Stereo", dest: "USB-B Ch 3–4", note: "Groups 1–4 → Reaper/WaveCAST/VoxStream. Comp -29 dB, 3.6:1, +3 dB." },
+  { id: "mtx-2", name: "Matrix 2: Foyer", type: "Stereo*", dest: "Local XLR Out 02–03", note: "Drums ~19 dB quieter than House. Comp -37 dB, 12:1, +12 dB." },
+  { id: "mtx-3", name: "Matrix 3: Embrace", type: "Stereo*", dest: "Local XLR Out 04–05", note: "Embrace conference room independent zone level/EQ." },
+];
+
+const ME500_BTNS = [
+  { id: "me-1", num: 1, label: "Voc 1", cat: "vocals", src: "Ch 02", type: "Direct Post-PEQ", aviom: "Same (1)" },
+  { id: "me-2", num: 2, label: "Voc 2", cat: "vocals", src: "Ch 10", type: "Direct Post-PEQ", aviom: "Same (2)" },
+  { id: "me-3", num: 3, label: "Voc 3", cat: "vocals", src: "Ch 14", type: "Direct Post-PEQ", aviom: "Same (3)" },
+  { id: "me-4", num: 4, label: "Elec", cat: "band", src: "Ch 11", type: "Elec 1 Only", aviom: "Was Acou" },
+  { id: "me-5", num: 5, label: "Acou 1", cat: "band", src: "Ch 15", type: "Direct Post-PEQ", aviom: "Was Elec" },
+  { id: "me-6", num: 6, label: "Acou 2", cat: "band", src: "Ch 13", type: "Direct Post-PEQ", aviom: "Was OtherG" },
+  { id: "me-7", num: 7, label: "Bass", cat: "band", src: "Ch 24", type: "Direct Post-PEQ", aviom: "Same (7)" },
+  { id: "me-8", num: 8, label: "Keys", cat: "band", src: "Ch 07/08", type: "Sums to 1 btn", aviom: "Same (8)" },
+  { id: "me-9", num: 9, label: "Click", cat: "util", src: "Grp 5", type: "Ch 12 + Ch 20", aviom: "Same (9)" },
+  { id: "me-10", num: 10, label: "Drums", cat: "drums", src: "Aux 3", type: "Pre-Fader ME", aviom: "Same (10)" },
+  { id: "me-11", num: 11, label: "Amb", cat: "util", src: "Ch 45/46", type: "Sums to 1 btn", aviom: "Same (11)" },
+  { id: "me-12", num: 12, label: "Flex 0", cat: "band", src: "Aux 5", type: "Elec2+Voc4+Stmp", aviom: "Same (12)" },
+  { id: "me-13", num: 13, label: "Flex 1", cat: "band", src: "Grp 3", type: "Violin + Aux 1", aviom: "Same (13)" },
+  { id: "me-14", num: 14, label: "Pad", cat: "band", src: "Ch 19", type: "Direct Post-PEQ", aviom: "Was Flex 2" },
+  { id: "me-15", num: 15, label: "Wireless", cat: "wireless", src: "Grp 4", type: "Pastor + Rx 2–8", aviom: "Same (15)" },
+  { id: "me-16", num: 16, label: "Talk", cat: "util", src: "Grp 6", type: "MD+DrmTB+FOHTB", aviom: "Same (16)" },
+];
+
+const ME1_SLOTS = [
+  ["17–18", "Ch 07 / 08: Keys L / R Direct Out", "Stereo Pair", "Odd/Even pair for ME-1"],
+  ["19", "Ch 45: Ambient L Direct Out", "Mono", "Room mic L (soft-patched from Local 16)"],
+  ["20", "Ch 25: Kick Direct Out", "Mono", "Mute Follow OFF"],
+  ["21", "Ch 26: Snare Direct Out", "Mono", "Mute Follow OFF"],
+  ["22", "Ch 29: Hi Tom Direct Out", "Mono", "Mute Follow OFF"],
+  ["23", "Ch 30: Mid Tom Direct Out", "Mono", "Mute Follow OFF"],
+  ["24", "Ch 31: Low Tom Direct Out", "Mono", "Mute Follow OFF"],
+  ["25–26", "Unassigned / Spare", "—", "Keeps OH L/R on odd/even 27/28"],
+  ["27–28", "Ch 27 / 28: OH L / R Direct Out", "Stereo Pair", "Odd/Even pair"],
+  ["29", "Ch 01: Violin Direct Out", "Mono", "Mute Follow OFF"],
+  ["30", "Ch 46: Ambient R Direct Out", "Mono", "Room mic R (soft-patched from AR2412 #9)"],
+  ["31", "Ch 03: Aux 1 (Guest) Direct Out", "Mono", "Mute Follow OFF"],
+  ["32", "Ch 17: Djembe Direct Out", "Mono", "Mute Follow OFF"],
+  ["33", "Ch 18: Cajon / Stomp Direct Out", "Mono", "Mute Follow OFF"],
+  ["34", "Ch 04: Stomp FL Direct Out", "Mono", "Mute Follow OFF"],
+  ["35–36", "Ch 05 / 06: Choir L / R Direct Out", "Stereo Pair", "Includes Choir Feedback Box insert"],
+  ["37–38", "Ch 41 / 42 (USB): PC Audio L / R", "Stereo Pair", "Global Follow Mute OFF"],
+  ["39–40", "Ch 43 / 44 (ST2): Mac Audio L / R", "Stereo Pair", "Global Follow Mute OFF"],
+];
+
+function renderBusesAndME() {
+  const q = searchQuery.toLowerCase();
+  const matchTxt = (...parts) => !q || parts.filter(Boolean).join(" ").toLowerCase().includes(q);
+
+  // ME-500 16-button grid
+  const meGrid = document.getElementById("me500Grid");
+  meGrid.innerHTML = ME500_BTNS.map(b => {
+    const isDone = done.has(b.id);
+    const dim = !matchTxt(b.num, b.label, b.src, b.type, b.aviom) ? "opacity-25" : "";
+    return `
+      <button type="button" data-me="${b.id}" class="jack-btn cat-bar-${b.cat} ${isDone ? "done" : ""} ${dim} text-left rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2 cursor-pointer flex flex-col justify-between min-h-[82px]">
+        <div class="flex items-center justify-between gap-1 w-full">
+          <span class="text-xs font-bold mono text-[var(--muted-foreground)]">${String(b.num).padStart(2, "0")}</span>
+          ${isDone ? '<span class="text-xs text-[var(--success)] font-bold">✓</span>' : ""}
+        </div>
+        <div class="text-sm font-semibold text-[var(--foreground)] leading-tight mt-0.5">${b.label}</div>
+        <div class="text-xs font-mono text-[var(--primary)] mt-1">${b.src}</div>
+        <div class="text-xs text-[var(--muted-foreground)] truncate">${b.type}</div>
+      </button>
+    `;
+  }).join("");
+  meGrid.querySelectorAll("button[data-me]").forEach(btn => {
+    btn.addEventListener("click", () => toggleDone(btn.dataset.me));
+  });
+  document.getElementById("meBtnProgress").textContent = `${ME500_BTNS.filter(b => done.has(b.id)).length} / 16 patched`;
+
+  // Groups & Auxes cards
+  const renderBusCard = b => {
+    const isDone = done.has(b.id);
+    const dim = !matchTxt(b.name, b.type, b.feeds, b.dest, b.note) ? "opacity-25" : "";
+    const lrBadge = b.lr
+      ? '<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--success)] text-[var(--success)] font-medium shrink-0">LR ON</span>'
+      : '<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">LR OFF</span>';
+    return `
+      <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer ${isDone ? "opacity-55" : ""} ${dim}">
+        <input type="checkbox" data-bus="${b.id}" ${isDone ? "checked" : ""} class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0 cursor-pointer" />
+        <div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs sm:text-sm font-semibold ${isDone ? "line-through" : ""}">${b.name}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-[var(--muted-foreground)] mono">${b.type}</span>
+              ${lrBadge}
+            </div>
+          </div>
+          <div class="text-xs text-[var(--foreground)]"><span class="text-[var(--muted-foreground)]">Feeds:</span> ${b.feeds}</div>
+          <div class="text-xs text-[var(--primary)] font-medium">→ ${b.dest}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${b.note}</div>
+        </div>
+      </label>
+    `;
+  };
+  document.getElementById("groupsList").innerHTML = BUS_GROUPS.map(renderBusCard).join("");
+  document.getElementById("auxesList").innerHTML = BUS_AUXES.map(renderBusCard).join("");
+  document.querySelectorAll("input[data-bus]").forEach(cb => {
+    cb.addEventListener("change", () => toggleDone(cb.dataset.bus));
+  });
+
+  // Matrices & Main LR
+  document.getElementById("matricesList").innerHTML = BUS_MATRICES.map(m => {
+    const isDone = done.has(m.id);
+    const dim = !matchTxt(m.name, m.dest, m.note) ? "opacity-25" : "";
+    return `
+      <label class="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] cursor-pointer ${isDone ? "opacity-55" : ""} ${dim}">
+        <input type="checkbox" data-mtx="${m.id}" ${isDone ? "checked" : ""} class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0 cursor-pointer" />
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-semibold ${isDone ? "line-through" : ""}">${m.name}</div>
+          <div class="text-xs font-mono text-[var(--primary)] mt-0.5">${m.dest}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${m.note}</div>
+        </div>
+      </label>
+    `;
+  }).join("");
+  document.querySelectorAll("input[data-mtx]").forEach(cb => {
+    cb.addEventListener("change", () => toggleDone(cb.dataset.mtx));
+  });
+
+  // ME-1 Slots 17-40
+  document.getElementById("me1TableBody").innerHTML = ME1_SLOTS.map(([slot, src, mode, note]) => {
+    const dim = !matchTxt(slot, src, mode, note) ? "opacity-25" : "";
+    return `
+      <tr class="${dim}">
+        <td class="px-4 py-2 font-mono font-semibold whitespace-nowrap">${slot}</td>
+        <td class="px-3 py-2 font-medium">${src}</td>
+        <td class="px-3 py-2 text-[var(--muted-foreground)] whitespace-nowrap">${mode}</td>
+        <td class="px-4 py-2 text-[var(--muted-foreground)]">${note}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderProgress() {
+  const trackable = MOVES.filter(m => m.id !== "ar-exp" && m.id !== "ar-out" && m.id !== "sq-st3");
+  const count = trackable.filter(m => done.has(m.id)).length;
+  const total = trackable.length;
+  const pct = total ? Math.round((count / total) * 100) : 0;
+  document.getElementById("progressLabel").textContent = `${count} / ${total} connected`;
+  document.getElementById("progressPct").textContent = `${pct}% complete`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+}
+
+function renderAll() {
+  renderProgress();
+  renderPanels();
+  renderDetail();
+  renderChecklist();
+  renderBusesAndME();
+  renderWarnings();
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b === btn);
+      if (b !== btn) b.classList.add("bg-[var(--content)]");
+      else b.classList.remove("bg-[var(--content)]");
+    });
+    ["panel", "checklist", "buses", "diagram", "warnings"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== activeTab);
+    });
+  });
+});
+
+// Checklist pills
+document.querySelectorAll(".pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderChecklist();
+  });
+});
+
+// Search
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchQuery = e.target.value.trim();
+  renderPanels();
+  renderChecklist();
+  renderBusesAndME();
+});
+
+// Reset
+document.getElementById("resetBtn").addEventListener("click", () => {
+  done.clear();
+  saveDone();
+  renderAll();
+});
+
+// Theme toggle (follows OS preference by default, persists override in localStorage)
+const THEME_KEY = "sq5_cutover_theme_v1";
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === "dark" || t === "light") root.setAttribute("data-theme", t);
+  else root.removeAttribute("data-theme");
+  const isDark = t === "dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = isDark ? "Light" : "Dark";
+}
+let savedTheme = null;
+try { savedTheme = window.localStorage && window.localStorage.getItem(THEME_KEY); } catch (e) {}
+applyTheme(savedTheme);
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+    (!document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  savedTheme = isDark ? "light" : "dark";
+  try { window.localStorage && window.localStorage.setItem(THEME_KEY, savedTheme); } catch (e) {}
+  applyTheme(savedTheme);
+});
+
+renderAll();
+</script>
+</body>
+</html>

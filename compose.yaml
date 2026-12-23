@@ -1,0 +1,13 @@
+services:
+  sq5-cutover-guide:
+    build: .
+    container_name: sq5-cutover-guide
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8095}:80"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
